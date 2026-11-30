@@ -79,14 +79,6 @@ nav a:hover{color:var(--gold)}
 .output .phase{color:#58a6ff;font-weight:600;font-size:.75rem;text-transform:uppercase;letter-spacing:.1em;margin-top:1rem;margin-bottom:.25rem}
 
 /* ── email form ── */
-.email-section{max-width:720px;margin:2rem auto;padding:1rem 1.5rem;text-align:center}
-.email-section .pitch{color:var(--muted);font-size:.9rem;margin-bottom:1rem}
-.email-section .pitch strong{color:var(--text)}
-.email-form{display:flex;gap:.5rem;max-width:420px;margin:0 auto;flex-wrap:wrap}
-.email-form input{flex:1;min-width:200px;padding:.65rem .85rem;background:var(--card);border:1px solid rgba(255,255,255,.1);border-radius:6px;color:var(--text);font-size:.875rem}
-.email-form button{padding:.65rem 1.25rem;background:var(--gold);color:#0a0a0f;border:none;border-radius:6px;font-weight:600;font-size:.875rem;cursor:pointer}
-.email-form button:hover{background:var(--gold-light)}
-.email-msg{font-size:.8rem;margin-top:.5rem;color:#3fb950;min-height:1em}
 
 /* ── footer ── */
 footer{text-align:center;padding:1.5rem;color:var(--muted);font-size:.75rem;border-top:1px solid rgba(255,255,255,.04);margin-top:2rem}
@@ -149,14 +141,20 @@ footer a:hover{color:var(--gold)}
 </div>
 </div>
 
-<div class="email-section">
-  <p class="pitch"><strong>Want the next one for free?</strong> One negotiation playbook a week. Real tactics, no fluff.</p>
-  <form class="email-form" id="ck-form" onsubmit="return submitCk(event)">
-    <label for="ck-email" class="sr-only">Email address</label>
-    <input type="email" id="ck-email" autocomplete="email" placeholder="you@email.com" required>
-    <button type="submit">Send it to me</button>
+<!-- LEAD CAPTURE: same Kit form as the rest of the site (see /assets/signup.js). -->
+<section class="nod-signup" id="cheat-sheet" aria-labelledby="cs-h-hello">
+  <div class="eyebrow">Free download</div>
+  <h2 id="cs-h-hello">Want the next one? Start with the 50-Label Cheat Sheet</h2>
+  <p>Fifty labels that get people talking, on one sheet. Same sheet teams get laminated at a training day. One email with the PDF, then the occasional drill. Unsubscribe whenever.</p>
+  <form class="nod-signup-form" data-endpoint="" data-source="hello" novalidate>
+    <label for="cs-email-hello">Email address</label>
+    <input id="cs-email-hello" type="email" name="email" autocomplete="email" required placeholder="you@email.com">
+    <input class="hp" type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <button type="submit">Send me the sheet</button>
+    <p class="nod-signup-msg" role="status" aria-live="polite"></p>
   </form>
-  <div class="email-msg" id="ck-msg"></div>
+  <p class="fine">The prep tool stays free and open. It never asks for an email.</p>
+</section>
 </div>
 
 <footer>
@@ -286,39 +284,8 @@ document.getElementById("prep-btn").addEventListener("click", () => {
   out.classList.add("show");
   out.scrollIntoView({ behavior: "smooth", block: "nearest" });
 });
-
-// ponytail: ConvertKit form uses direct API, skip embed.js (~80KB) — POST to forms.convertkit.com
-async function submitCk(e) {
-  e.preventDefault();
-  const email = document.getElementById("ck-email").value.trim();
-  const msg = document.getElementById("ck-msg");
-  if (!email) return false;
-
-  msg.textContent = "Sending...";
-  msg.style.color = "var(--muted)";
-
-  try {
-    // ponytail: direct ConvertKit v3 API call, form ID b9f24e182a
-    const r = await fetch("https://app.convertkit.com/forms/b9f24e182a/subscriptions", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email_address: email })
-    });
-    if (r.ok) {
-      msg.textContent = "✓ You're in. Check your inbox.";
-      msg.style.color = "#3fb950";
-      document.getElementById("ck-email").value = "";
-    } else {
-      msg.textContent = "Couldn't subscribe. Email dan@fatcatcruz.com";
-      msg.style.color = "#f85149";
-    }
-  } catch (err) {
-    msg.textContent = "Network error. Try again.";
-    msg.style.color = "#f85149";
-  }
-  return false;
-}
 </script>
 
+<script src="/assets/signup.js" defer></script>
 </body>
 </html>
