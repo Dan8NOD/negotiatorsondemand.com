@@ -1,11 +1,17 @@
-/* 50-Label Cheat Sheet signup — provider-agnostic.
+/* 50-Label Cheat Sheet signup.
  *
- * TODO(Dan Cruz): connect an email service. Until then every form falls back
+ * Provider: Kit. Set KIT_FORM_ID below to the form's NUMERIC id — the number
+ * in the Kit dashboard URL when the form is open (app.kit.com/forms/1234567/edit).
+ * The short hex code in Kit's embed snippet (b9f24e182a) is a different id
+ * and will not work here.
+ *
+ * TODO(Dan Cruz): send the numeric id. While it is empty, every form falls back
  * to opening the visitor's mail app with a pre-filled request to
- * dan@fatcatcruz.com, so no lead is lost — but you send the PDF
- * by hand.
- *
- * To connect a provider, set the attributes on each <form class="nod-signup-form">
+ * dan@fatcatcruz.com, so no lead is lost — but you send the PDF by hand.
+ * Kit itself delivers the PDF: attach it as the form's incentive email.
+ */
+
+/* Any other provider: set the attributes on each <form class="nod-signup-form">
  * (or set window.NOD_SIGNUP = { endpoint, emailField } once, before this script):
  *
  *   data-endpoint     URL the form POSTs to.
@@ -14,7 +20,6 @@
  * Known values:
  *   Kit (ConvertKit)  data-endpoint="https://app.kit.com/forms/<FORM_ID>/subscriptions"
  *                     data-email-field="email_address"
- *                     (hello.html already posts to Kit form b9f24e182a.)
  *   Formspree         data-endpoint="https://formspree.io/f/<ID>"   (field: email)
  *   Mailchimp         works poorly here: its form endpoint sends no CORS headers,
  *                     so the browser reports failure even when the signup landed.
@@ -25,6 +30,7 @@
  */
 (function () {
   'use strict';
+  var KIT_FORM_ID = ''; // see the header comment
   var FALLBACK_TO = 'dan@fatcatcruz.com';
   var cfg = window.NOD_SIGNUP || {};
 
@@ -63,7 +69,8 @@
         return;
       }
 
-      var endpoint = form.getAttribute('data-endpoint') || cfg.endpoint || '';
+      var endpoint = form.getAttribute('data-endpoint') || cfg.endpoint ||
+        (KIT_FORM_ID ? 'https://app.kit.com/forms/' + KIT_FORM_ID + '/subscriptions' : '');
       if (!endpoint) {
         // Not connected yet: hand the request to the visitor's mail app.
         location.href = mailtoHref(email, source);
@@ -71,7 +78,8 @@
         return;
       }
 
-      var field = form.getAttribute('data-email-field') || cfg.emailField || 'email';
+      var field = form.getAttribute('data-email-field') || cfg.emailField ||
+        (KIT_FORM_ID && endpoint.indexOf('kit.com/forms/') !== -1 ? 'email_address' : 'email');
       var data = new FormData();
       data.append(field, email);
       data.append('source', source);
